@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor Resident
+    participant Intake as Case Intake
+    participant Store as SQLite case store
+    participant Flow as Workflow Orchestrator
+    participant AI as Gemini drafting
+    actor Staff
+    Resident->>Intake: Submit description, location, entry preference
+    Intake->>Store: Save Needs review case and submission event
+    Staff->>Flow: Request AI candidate for current case version
+    Flow->>AI: Description and constrained drafting instructions
+    alt Valid output and exact source quotes
+        AI-->>Flow: Candidate summary, quotes, questions
+        Flow->>Store: Save candidate if version unchanged
+    else API failure or invalid candidate
+        Flow->>Store: Mark manual review needed
+    end
+    Store-->>Staff: Original text, candidate, entry preference
+    Staff->>Flow: Verify/edit summary and confirm priority and assignee
+    Flow->>Store: Atomically assign and append approval event
+    Store-->>Resident: Staff-confirmed status and summary
+    Staff->>Flow: Mark In progress, then Completed
+    Flow->>Store: Validate each transition and append audit events
