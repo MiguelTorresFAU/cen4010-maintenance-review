@@ -1,6 +1,7 @@
 """A bounded maintenance case workflow with source-checked AI drafts."""
 import json
 import sqlite3
+import re
 from datetime import datetime, timedelta, timezone
 
 
@@ -58,38 +59,64 @@ class Workflow:
     def history(self, case_id):
         return [dict(row) for row in self.db.execute('SELECT actor,action,time,detail FROM events WHERE case_id=? ORDER BY id', (case_id,))]
 
-    def save_draft(self, case_id, expected_version, draft=None):
+    def save_draft(self, case_id, expected_version, draft=None, failure_reason="Service unavailable"):
         """Save a candidate only while the case still matches the analyzed version."""
         case = self.get(case_id)
         if draft is not None:
             if not isinstance(draft, dict) or set(draft) != {'summary', 'evidence', 'questions'}:
                 raise ValueError('AI draft has unexpected fields.')
-            if not isinstance(draft['summary'], str) or not draft['summary'].strip():
+            if not isinstance(draft['summary'], str) or not draft['summary'].strip() or len(draft['summary']) > 2000:
                 raise ValueError('AI draft has no summary.')
-            if not isinstance(draft['evidence'], list) or not draft['evidence']:
+            if not isinstance(draft['evidence'], list) or not draft['evidence'] or len(draft['evidence']) > 10:
                 raise ValueError('AI draft requires source quotes.')
-            if any(not isinstance(quote, str) or not quote.strip() or quote not in case['description'] for quote in draft['evidence']):
+            if any(not isinstance(quote, str) or len(quote.split()) < 3 or quote not in case['description'] for quote in draft['evidence']):
                 raise ValueError('AI source quote is unsupported.')
-            if not isinstance(draft['questions'], list) or any(not isinstance(q, str) for q in draft['questions']):
+            if not isinstance(draft['questions'], list) or len(draft['questions']) > 10 or any(not isinstance(q, str) or not q.strip() or len(q) > 300 for q in draft['questions']):
                 raise ValueError('AI questions must be text.')
         with self.db:
             cursor = self.db.execute("UPDATE cases SET draft=?,ai_state=?,version=version+1 WHERE id=? AND version=? AND status='Needs review'",
-                                     (json.dumps(draft) if draft else None, 'Draft ready' if draft else 'Manual review needed', case_id, expected_version))
+                                     (json.dumps(draft) if draft else case['draft'], 'Draft ready' if draft else 'Retry failed; prior draft retained' if case['draft'] else 'Manual review needed', case_id, expected_version))
             if cursor.rowcount != 1:
                 raise ValueError('Request changed. Reload it before saving a draft.')
-            self.event(case_id, 'Draft service', 'AI candidate saved' if draft else 'AI unavailable')
+            self.event(case_id, 'Draft service', 'AI candidate saved' if draft else 'AI drafting failed', '' if draft else failure_reason)
+
+    def request_draft(self, case_id, expected_version, client):
+        """Orchestrate generation, validation, fallback, and optimistic updates."""
+        case = self.get(case_id)
+        if case['version'] != expected_version or case['status'] != 'Needs review':
+            raise ValueError('Request changed. Reload it before drafting.')
+        try:
+            if client is None:
+                raise RuntimeError('Draft service unavailable')
+            candidate = generate_draft(case['description'], client)
+        except Exception as error:
+            self.save_draft(case_id, expected_version, failure_reason='Generation failed: ' + type(error).__name__)
+            return False
+        try:
+            if not isinstance(candidate, dict):
+                raise ValueError('AI candidate must be an object.')
+            self.save_draft(case_id, expected_version, candidate)
+        except ValueError as error:
+            if self.get(case_id)['version'] != expected_version:
+                raise
+            self.save_draft(case_id, expected_version, failure_reason='Candidate validation failed: ' + str(error))
+            return False
+        return True
 
     def approve(self, case_id, expected_version, summary, priority, assigned_to):
-        if not summary.strip() or not assigned_to.strip():
+        if not summary.strip() or not assigned_to.strip() or len(summary) > 2000 or len(assigned_to) > 120:
             raise ValueError('Staff must enter a verified summary and assignee.')
         if priority not in ('Routine', 'Urgent', 'Emergency review'):
             raise ValueError('Choose a staff-confirmed priority.')
+        case = self.get(case_id)
         with self.db:
             cursor = self.db.execute("UPDATE cases SET verified_summary=?,priority=?,assigned_to=?,status='Assigned',version=version+1 WHERE id=? AND version=? AND status='Needs review'",
                                      (summary.strip(), priority, assigned_to.strip(), case_id, expected_version))
             if cursor.rowcount != 1:
                 raise ValueError('Request changed or was already approved. Reload it.')
-            self.event(case_id, 'Coordinator demo', 'Approved and assigned', priority)
+            candidate = json.loads(case['draft']) if case['draft'] else None
+            detail = {'priority': priority, 'assigned_to': assigned_to.strip(), 'summary_edited': summary.strip() != candidate['summary'].strip() if candidate else None}
+            self.event(case_id, 'Coordinator demo', 'Approved and assigned', json.dumps(detail))
 
     def advance(self, case_id, expected_version, next_status):
         previous = {'In progress': 'Assigned', 'Completed': 'In progress'}.get(next_status)
@@ -105,8 +132,7 @@ class Workflow:
 
 def safety_warning(description):
     """Surface deterministic review prompts without assigning emergency priority."""
-    words = ('gas', 'smoke', 'sparks', 'fire', 'flood', 'electrical')
-    return any(word in description.lower() for word in words)
+    return bool(re.search(r'\b(gas|smoke|spark(?:s|ing)?|fire|flood(?:ing)?|electrical|carbon monoxide|burning smell)\b', description, re.IGNORECASE))
 
 
 def generate_draft(description, client):
