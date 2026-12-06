@@ -1,0 +1,7 @@
+Verification date: 2026-12-06
+Python: 3.10.0
+streamlit 1.65.0
+google-genai 2.33.0
+python-dotenv 1.2.4
+certifi 2026.11.20
+Gemini model alias: gemini-flash-lite-latest; resolved service version may change
