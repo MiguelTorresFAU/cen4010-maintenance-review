@@ -29,7 +29,7 @@ flowchart TD
     H --> P
     H --> T[Workflow.advance / permitted status transitions]
     T --> S
-    S --> A[Outcome and Audit Record: SQLite events readout]
+    S --> AUD[Outcome and Audit Record: SQLite events readout]
     S -->|Requested by resident view| U[Staff-confirmed status]
 ```
 
