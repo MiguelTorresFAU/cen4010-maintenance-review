@@ -118,7 +118,7 @@ python -m unittest discover -s tests -v
 python -m unittest discover -s ui_tests -v
 ```
 
-The final verification includes 12 workflow tests, one isolated UI walkthrough, and one synthetic live Gemini example. [Workflow output](evidence/workflow-tests.txt), [UI output](evidence/ui-tests.txt), and [live AI output](evidence/live-ai.json) record actual runs. The UI test uses a temporary database. A live model alias can change upstream, so model text may vary.
+The final verification includes 12 workflow tests, one isolated UI walkthrough, and a ten-case synthetic live Gemini evaluation. [Workflow output](evidence/workflow-tests.txt), [UI output](evidence/ui-tests.txt), and [original live example](evidence/live-ai.json) record actual runs. The broader [ten-case output](evidence/ai-evaluation.json) and [review](evidence/ai-evaluation-review.md) include vague, multi-issue, uncertain, contradictory, safety, negated, adversarial, Spanish, and noisy reports. All ten candidates passed mechanical validation and left cases awaiting staff review. Negated safety language triggered a false-positive warning, one question repeated entry context, and timing clarification remained incomplete. These findings are not a factual-accuracy score. Repeat with `python evaluation/run_ai_evaluation.py` after configuring your own key. The UI test uses a temporary database. A live model alias can change upstream, so model text may vary.
 
 | Requirement | Implementation | Specific evidence |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ The final verification includes 12 workflow tests, one isolated UI walkthrough, 
 | FR-05 Valid case lifecycle | `approve`, `advance` with versions | `test_duplicate_approval_rejected`, `test_cannot_complete_before_assignment`, `test_stale_valid_candidate_is_rejected` |
 | FR-06 Confirmed resident status | Resident status view | `test_manual_failure_approval_and_completion` in UI tests |
 | QA-01 State consistency | SQLite transactions and optimistic versions | Duplicate approval, stale update, and lifecycle tests |
-| QA-02 Inspectable evidence | Original text, quoted evidence, and attributed events | Source rejection tests and `evidence/live-ai.json` |
+| QA-02 Inspectable evidence | Original text, quoted evidence, and attributed events | Source rejection tests and `evidence/ai-evaluation.json` and its review |
 | QA-03 Reproducibility and privacy | Local setup and fictional records; ignored keys and database | README run path, isolated UI test, and `.gitignore`; production privacy remains open |
 | Additional safety heuristic | Word-boundary matching | `test_safety_terms_and_false_positive`; paraphrase coverage remains limited |
 
