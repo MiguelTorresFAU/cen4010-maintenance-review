@@ -11,7 +11,7 @@ This run used `evaluation/run_ai_evaluation.py`, the actual `Workflow.request_dr
 
 ## Output review
 
-Codex compared each saved candidate with its source. This is an AI-assisted review, not an independent human rating.
+Codex compared each saved candidate with its source. Miguel Torres also reviewed the ten saved outputs and reported that he found them good. The review therefore includes the author and Codex; it is not an independent property-staff rating or a numerical accuracy score.
 
 | Input | Observed candidate behavior | Caveat / action |
 | --- | --- | --- |
