@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> NeedsReview: resident submits
+    NeedsReview --> NeedsReview: AI candidate or manual fallback
+    NeedsReview --> Assigned: staff verification and explicit approval
+    Assigned --> InProgress: staff starts work
+    InProgress --> Completed: staff confirms completion
+    Completed --> [*]
