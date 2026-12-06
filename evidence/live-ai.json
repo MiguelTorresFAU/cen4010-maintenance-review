@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-06",
+  "model": "gemini-flash-lite-latest",
+  "input": "Water is dripping beneath the kitchen sink. It started this morning.",
+  "candidate": {
+    "summary": "The resident reports that water is dripping beneath the kitchen sink, and that the issue started this morning.",
+    "evidence": [
+      "Water is dripping beneath the kitchen sink.",
+      "It started this morning."
+    ],
+    "questions": [
+      "Is the leak active or contained?",
+      "Do you give permission to enter if you are not home?"
+    ]
+  },
+  "state_after_ai": "Needs review",
+  "quote_validation": "passed",
+  "scope": "one synthetic example; not a quality or safety benchmark"
+}
