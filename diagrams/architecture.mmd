@@ -1,16 +1,22 @@
 flowchart TD
-    R[Resident intake] --> I[Case Intake Service]
-    I --> S[(Case Record and State Store / SQLite)]
+    R[Resident intake view] --> I[Case Intake: Workflow.create]
+    I --> S[(Case Record and State Store: SQLite cases and events)]
     I --> P[Deterministic safety prompt]
-    S --> O[Workflow Orchestrator]
-    O --> G[Gemini candidate drafting]
-    G --> V[Schema and exact-quote checks]
-    V --> H[Human Workbench / staff review]
-    G -->|Unavailable| H
-    V -->|Invalid candidate| H
-    H -->|Explicit approval| Q[Task and Queue Service / assigned cases]
-    Q --> S
-    S --> M[Deadline and SLA Monitor / 24-hour demo review target]
+    H[Human Workbench: staff review] --> O[Workflow Orchestrator: request_draft]
+    O --> G[Gemini candidate generation]
+    G --> V[Schema and source-quote checks]
+    V -->|Valid candidate| S
+    O -->|Generation or validation failure| S
+    S -->|Source and candidate| H
+    H -->|Explicit priority and approval| A[Workflow.approve / version check]
+    A --> S
+    S --> Q[Task and Queue Service: Workflow.queue / query]
+    Q --> H
+    S --> M[Deadline and SLA Monitor: passive check on case open]
     M --> H
-    H --> A[(Outcome and Audit Record / events)]
-    S --> T[Resident status view]
+    V -->|Invalid candidate| S
+    H --> P
+    H --> T[Workflow.advance / permitted status transitions]
+    T --> S
+    S --> A[Outcome and Audit Record: SQLite events readout]
+    S -->|Requested by resident view| U[Staff-confirmed status]
