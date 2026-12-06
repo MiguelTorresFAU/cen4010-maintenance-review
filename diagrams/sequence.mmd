@@ -1,23 +1,35 @@
 sequenceDiagram
     actor Resident
-    participant Intake as Case Intake
-    participant Store as SQLite case store
-    participant Flow as Workflow Orchestrator
-    participant AI as Gemini drafting
+    participant App as Streamlit views
+    participant Flow as Workflow
+    participant Store as SQLite cases and events
+    participant AI as Gemini
     actor Staff
-    Resident->>Intake: Submit description, location, entry preference
-    Intake->>Store: Save Needs review case and submission event
-    Staff->>Flow: Request AI candidate for current case version
-    Flow->>AI: Description and constrained drafting instructions
-    alt Valid output and exact source quotes
-        AI-->>Flow: Candidate summary, quotes, questions
-        Flow->>Store: Save candidate if version unchanged
-    else API failure or invalid candidate
-        Flow->>Store: Mark manual review needed
+    Resident->>App: Submit fictional report and entry preference
+    App->>Flow: create
+    Flow->>Store: Case Needs review and submission event
+    Staff->>App: Prepare candidate
+    App->>Flow: request_draft(case, version)
+    Flow->>Store: Read source and verify version
+    opt Client configured and case version current
+        Flow->>AI: Source text and drafting instructions
+        AI-->>Flow: JSON candidate or error
     end
-    Store-->>Staff: Original text, candidate, entry preference
-    Staff->>Flow: Verify/edit summary and confirm priority and assignee
-    Flow->>Store: Atomically assign and append approval event
-    Store-->>Resident: Staff-confirmed status and summary
-    Staff->>Flow: Mark In progress, then Completed
-    Flow->>Store: Validate each transition and append audit events
+    Flow->>Flow: Validate schema and exact source quotes
+    alt Valid candidate and unchanged version
+        Flow->>Store: Save candidate and event
+    else Generation or validation failure
+        Flow->>Store: Record reason; preserve any prior candidate
+    else Version conflict
+        Flow-->>App: Reject stale update and ask to reload
+    end
+    App-->>Staff: Original text, candidate, entry preference
+    Staff->>App: Edit summary; choose priority and assignee; confirm
+    App->>Flow: approve(case, version, verified values)
+    Flow->>Store: Atomic assignment and attributed event
+    Resident->>App: Request status view
+    App->>Store: Read staff-confirmed status
+    App-->>Resident: Display status and verified summary
+    Staff->>App: Mark In progress, then Completed
+    App->>Flow: advance with expected version
+    Flow->>Store: Validate transition; update case and event atomically
