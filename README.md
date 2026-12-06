@@ -57,12 +57,12 @@ sequenceDiagram
     alt Valid candidate and unchanged version
         Flow->>Store: Save candidate and event
     else Generation or validation failure
-        Flow->>Store: Record reason; preserve any prior candidate
+        Flow->>Store: Record reason and preserve any prior candidate
     else Version conflict
         Flow-->>App: Reject stale update and ask to reload
     end
     App-->>Staff: Original text, candidate, entry preference
-    Staff->>App: Edit summary; choose priority and assignee; confirm
+    Staff->>App: Edit summary, choose priority and assignee, confirm
     App->>Flow: approve(case, version, verified values)
     Flow->>Store: Atomic assignment and attributed event
     Resident->>App: Request status view
@@ -70,7 +70,7 @@ sequenceDiagram
     App-->>Resident: Display status and verified summary
     Staff->>App: Mark In progress, then Completed
     App->>Flow: advance with expected version
-    Flow->>Store: Validate transition; update case and event atomically
+    Flow->>Store: Validate transition and update case and event atomically
 ```
 
 ## Case lifecycle
