@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 from dotenv import load_dotenv
-from workflow import Workflow, generate_draft, safety_warning
+from workflow import Workflow, safety_warning
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / '.env')
@@ -44,7 +44,8 @@ else:
     st.write('Original resident description', case['description'])
     st.write('Entry preference', case['entry_permission'])
     if view == 'Resident status':
-        st.write('Appointment', 'Not yet scheduled')
+        if case['status'] != 'Completed':
+            st.write('Appointment', 'Not yet scheduled')
         if case['verified_summary']:
             st.write('Staff-confirmed summary', case['verified_summary'])
         st.stop()
@@ -59,22 +60,20 @@ else:
         simulate_failure = st.checkbox('Demonstrate AI service failure')
         if st.button('Prepare AI candidate'):
             try:
-                if simulate_failure or not os.getenv('GEMINI_API_KEY'):
-                    raise RuntimeError('Draft service unavailable')
-                from google import genai
-                draft = generate_draft(case['description'], genai.Client(api_key=os.environ['GEMINI_API_KEY']))
-                store.save_draft(selected, case['version'], draft)
-                st.rerun()
-            except Exception as error:
-                if isinstance(error, ValueError) and 'Request changed' in str(error):
-                    st.error(str(error))
-                else:
+                client = None
+                if not simulate_failure and os.getenv('GEMINI_API_KEY'):
                     try:
-                        store.save_draft(selected, case['version'])
-                        st.warning('AI drafting was unavailable or invalid. Staff can continue with manual review.')
-                        case = store.get(selected)
-                    except ValueError as conflict:
-                        st.error(str(conflict))
+                        from google import genai
+                        client = genai.Client(api_key=os.environ['GEMINI_API_KEY'])
+                    except Exception:
+                        client = None
+                success = store.request_draft(selected, case['version'], client)
+                st.session_state['draft_notice'] = 'Candidate ready for review.' if success else 'Drafting failed. Any prior candidate was retained. Staff can continue manually.'
+                st.rerun()
+            except ValueError as error:
+                st.error(str(error))
+        if 'draft_notice' in st.session_state:
+            st.info(st.session_state.pop('draft_notice'))
         candidate = json.loads(case['draft']) if case['draft'] else None
         if candidate:
             st.write('Candidate summary for review', candidate['summary'])
@@ -83,7 +82,7 @@ else:
             st.caption('Source quotes are checked automatically. Staff must verify the summary against the original description.')
         with st.form(f"review-{selected}-{case['version']}"):
             summary = st.text_area('Staff-verified work-order summary', value=candidate['summary'] if candidate else case['description'])
-            priority = st.selectbox('Staff-confirmed priority', ['Routine', 'Urgent', 'Emergency review'])
+            priority = st.selectbox('Staff-confirmed priority', ['Routine', 'Urgent', 'Emergency review'], index=None, placeholder='Choose priority after review')
             assignee = st.text_input('Assign to', placeholder='Demo maintenance coordinator')
             verified = st.checkbox('I checked the original report and verified the summary, priority, entry preference, and assignment.')
             approve = st.form_submit_button('Approve and assign')
