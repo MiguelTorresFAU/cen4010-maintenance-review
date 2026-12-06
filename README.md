@@ -128,8 +128,10 @@ The final verification includes 12 workflow tests, one isolated UI walkthrough, 
 | FR-04 Manual fallback | Preserve candidate and record failure reason | `test_complete_manual_workflow`, `test_failed_retry_preserves_candidate` |
 | FR-05 Valid case lifecycle | `approve`, `advance` with versions | `test_duplicate_approval_rejected`, `test_cannot_complete_before_assignment`, `test_stale_valid_candidate_is_rejected` |
 | FR-06 Confirmed resident status | Resident status view | `test_manual_failure_approval_and_completion` in UI tests |
-| QA-01 Inspectable safety prompt | Word-boundary matching | `test_safety_terms_and_false_positive` |
-| QA-02 Consistent state and history | SQLite transactions and optimistic versions | Workflow and regression tests |
+| QA-01 State consistency | SQLite transactions and optimistic versions | Duplicate approval, stale update, and lifecycle tests |
+| QA-02 Inspectable evidence | Original text, quoted evidence, and attributed events | Source rejection tests and `evidence/live-ai.json` |
+| QA-03 Reproducibility and privacy | Local setup and fictional records; ignored keys and database | README run path, isolated UI test, and `.gitignore`; production privacy remains open |
+| Additional safety heuristic | Word-boundary matching | `test_safety_terms_and_false_positive`; paraphrase coverage remains limited |
 
 ## Controls and limitations
 
