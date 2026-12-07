@@ -1,7 +1,12 @@
-test_manual_failure_approval_and_completion (test_demo.DemoTests) ... 2026-12-06 18:12:57.797 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+ok
+ok
+ok
+ok
+ok
 ok
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.595s
+Ran 7 tests in 2.972s
 
 OK
