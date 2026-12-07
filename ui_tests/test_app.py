@@ -147,6 +147,77 @@ class AppTests(unittest.TestCase):
         self.assertNotIn(SOURCE, self.texts(app))
         self.assertFalse(any(button.key and button.key.startswith('approve_submit') for button in app.button))
 
+    def staff_open(self, app, case_id):
+        app.selectbox(key='staff_selected').select(case_id).run()
+        self.assertFalse(app.exception)
+        return app
+
+    def switch_user(self, app, username):
+        app.button(key='logout').click().run()
+        return self.sign_in(app, username)
+
+    def test_clarification_round_trip_blocks_then_allows_approval_to_completion(self):
+        question = 'Is water still dripping when the tap is turned off?'
+        answer = 'Yes, it keeps dripping into the cabinet even with the tap off.'
+        app = self.staff_open(self.sign_in(self.app(), 'staff_test'), self.case_a)
+        app.text_input(key=f'ask_text_{self.case_a}_0').set_value(question)
+        app.button(key=f'ask_submit_{self.case_a}_0').click().run()
+        self.assertIn('Question sent', self.texts(app))
+        self.assertIn('Approval is blocked', self.texts(app))
+        self.assertFalse(any(b.key and b.key.startswith('approve_submit') for b in app.button))
+        self.assertEqual(app.metric[2].value, '1')  # Awaiting resident
+        question_id = self.service.clarifications(self.env.staff, self.case_a)[0]['id']
+
+        self.switch_user(app, 'resident_a')
+        self.assertIn(question, self.texts(app))
+        self.assertIn('waiting for your answer', self.texts(app))
+        app.text_area(key=f'answer_text_{question_id}').set_value(answer)
+        app.button(key=f'answer_submit_{question_id}').click().run()
+        self.assertIn('Answer sent', self.texts(app))
+        self.assertFalse(any(b.key == f'answer_submit_{question_id}' for b in app.button))
+
+        self.switch_user(app, 'staff_test')
+        self.staff_open(app, self.case_a)
+        self.assertIn(answer, self.texts(app))
+        key = f'{self.case_a}_2'
+        app.text_area(key=f'approve_summary_{key}').set_value('Sink drips into the cabinet with the tap off.')
+        app.selectbox(key=f'approve_priority_{key}').select('Routine')
+        app.text_input(key=f'approve_assignee_{key}').set_value('Fictional technician')
+        app.checkbox(key=f'approve_verified_{key}').check()
+        app.button(key=f'approve_submit_{key}').click().run()
+        self.assertIn('approved and assigned', self.texts(app))
+        app.button(key=f'advance_button_{self.case_a}_3').click().run()
+        app.button(key=f'advance_button_{self.case_a}_4').click().run()
+        self.assertEqual(self.case(self.case_a)['status'], 'Completed')
+
+        self.switch_user(app, 'resident_a')
+        text = self.texts(app)
+        for expected in (question, answer, 'Staff asked you a question', 'You answered a staff question',
+                         'Marked completed'):
+            self.assertIn(expected, text)
+
+    def test_other_resident_never_sees_question_or_answer_form(self):
+        self.service.ask_question(self.env.staff, self.case_a, 0, 'Is the cabinet floor wet or damaged?')
+        app = self.sign_in(self.app(), 'resident_b')
+        self.assertNotIn('cabinet floor', self.texts(app))
+        self.assertFalse(any(b.key and b.key.startswith('answer_submit') for b in app.button))
+
+    def test_withdraw_unblocks_staff_review(self):
+        self.service.ask_question(self.env.staff, self.case_b, 0, 'Does the fan rattle all the time?')
+        app = self.staff_open(self.sign_in(self.app(), 'staff_test'), self.case_b)
+        app.button(key=f'withdraw_button_{self.case_b}_1').click().run()
+        self.assertIn('withdrawn', self.texts(app))
+        self.assertTrue(any(b.key == f'approve_submit_{self.case_b}_2' for b in app.button))
+
+    def test_safety_answer_surfaces_warning_in_queue_and_workbench(self):
+        self.service.ask_question(self.env.staff, self.case_b, 0, 'What does the noise sound like?')
+        question_id = self.service.clarifications(self.env.staff, self.case_b)[0]['id']
+        self.service.answer_question(self.env.b, self.case_b, question_id, 'There are sparks and a burning smell now.')
+        app = self.staff_open(self.sign_in(self.app(), 'staff_test'), self.case_b)
+        self.assertEqual(app.metric[6].value, '1')  # Open safety flags
+        self.assertIn('Possible safety concern', self.texts(app))
+        self.assertIsNone(self.case(self.case_b)['priority'])
+
 
 if __name__ == '__main__':
     unittest.main()
