@@ -1,6 +1,6 @@
 # Final context-aware baseline evaluation — December 6, 2026
 
-Ten fictional reports, one generation each, ran through the final authenticated service and prompt. The prompt receives original report, location, selected entry choice, and an empty clarification list. Raw unedited candidates and events are in ai-evaluation.json. Codex compared this final run with the inputs. Miguel Torres reviewed the earlier baseline run, not this rerun. No independent property-staff rating or factual-accuracy percentage is claimed.
+Ten fictional reports, one generation each, ran through the final authenticated service and prompt. The prompt receives original report, location, selected entry choice, and an empty clarification list. Raw unedited candidates and events are in ai-evaluation.json. Codex compared this final run with the inputs. Miguel Torres reviewed the project as a whole and supplied the resident perspective. Codex recorded the per-case comparison for this rerun. No independent property-staff rating or factual-accuracy percentage is claimed.
 
 ## Results
 
