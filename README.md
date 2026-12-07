@@ -211,15 +211,15 @@ python -m unittest discover -s ui_tests -t . -v
 
 ### Evidence status
 
-Final verification on December 6 includes **63 service tests and11 interface tests**, independently rerun from a clean source copy in the previously fresh installed pinned-dependency environment. The real Chrome walkthrough covered staff question, private owner answer, answer-linked live draft, approval, start and completion. [Test output](evidence/workflow-tests.txt), [UI output](evidence/ui-tests.txt), and [clean setup](evidence/clean-setup.txt) record the checks.
+Final verification on December 6 includes **63 service tests and 11 interface tests**, independently rerun from a clean source copy in the previously fresh installed pinned-dependency environment. The real Chrome walkthrough covered staff question, private owner answer, answer-linked live draft, approval, start and completion. [Test output](evidence/workflow-tests.txt), [UI output](evidence/ui-tests.txt), and [clean setup](evidence/clean-setup.txt) record the checks.
 
-The [ten-case final AI rerun](evidence/ai-evaluation.json) accepted all ten candidates under the final validation rule, without approving or assigning any case. [Baseline review](evidence/ai-evaluation-review.md) records per-case observations and the earlier failed run:2/10 accepted before the location-quote mismatch was corrected. That run is retained in [ai-evaluation-before-location-fix.json](evidence/ai-evaluation-before-location-fix.json).
+The [ten-case final AI rerun](evidence/ai-evaluation.json) accepted all ten candidates under the final validation rule, without approving or assigning any case. [Baseline review](evidence/ai-evaluation-review.md) records per-case observations and the earlier failed run: 2/10 accepted before the location-quote mismatch was corrected. That run is retained in [ai-evaluation-before-location-fix.json](evidence/ai-evaluation-before-location-fix.json).
 
 The [three before/after clarification pairs](evidence/clarification-live-ai.json) and [pair review](evidence/clarification-review.md) cover vague input, timing conflict and malicious instructions in a resident answer. All three pairs blocked pending approval, cleared the old draft, accepted a replacement and left staff authority intact. These are small synthetic checks, not factual-accuracy or reliability scores.
 
 Repeat `python evaluation/run_ai_evaluation.py` (ten calls) or `python evaluation/run_clarification_evaluation.py` (six calls) with your own local key. Each replaces its result file. [evidence/README.md](evidence/README.md) identifies current and historical artifacts.
 
-A GitHub Actions workflow runs both suites on Python3.10 with AI disabled and read-only repository permission. Its actual run status is visible under Actions; local passing tests do not imply a hosted run has passed.
+A GitHub Actions workflow runs both suites on Python 3.10 with AI disabled and read-only repository permission. Its actual run status is visible under Actions; local passing tests do not imply a hosted run has passed.
 
 ## Limitations
 
