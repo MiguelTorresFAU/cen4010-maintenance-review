@@ -1,18 +1,19 @@
 flowchart TD
     subgraph UI["Streamlit app.py: presentation only, holds an opaque token"]
         L["Sign in and resident registration"]
-        RV["Resident: intake with explicit entry choice, My requests"]
-        SV["Human Workbench: queue filters, review, approval, status"]
+        RV["Resident: intake with explicit entry choice, My requests, answer staff questions"]
+        SV["Human Workbench: queue filters, ask or withdraw a question, review, approval, status"]
     end
     CLI["manage.py create-staff (local, getpass)"]
     subgraph SVC["Service layer: service.MaintenanceService"]
         AU["Identity: scrypt verify, lockout, session issue"]
         AZ["Session check: token hash to user id and role from database"]
         I["Case Intake: submit_request"]
-        Q["Task and Queue Service: queue, queue_counts"]
-        O["Workflow Orchestrator: request_draft, approve, advance"]
-        RR["Resident reads: my_requests, get_request, timeline"]
-        V["Schema and exact-quote checks"]
+        Q["Task and Queue Service: queue, queue_counts, awaiting-resident filter"]
+        O["Workflow Orchestrator: request_draft, approve blocked while a question is open, advance"]
+        RR["Resident reads: my_requests, get_request, timeline, clarifications"]
+        CL["Clarification: ask_question, answer_question (owner only), withdraw_question"]
+        V["Schema checks and exact-quote provenance against report, location, and answers"]
         M["Deadline and SLA Monitor: overdue computed in queue and counts"]
     end
     subgraph DB["SQLite maintenance.sqlite3"]
@@ -20,6 +21,7 @@ flowchart TD
         SE[("sessions: SHA-256 token hashes, expiry")]
         C[("cases: Case Record and State Store, owner, version")]
         E[("events: Outcome and Audit Record, append-only triggers")]
+        QA[("clarification questions and closures: immutable, one answer per question")]
     end
     G["Gemini candidate generation"]
     L -->|username and password| AU
@@ -33,6 +35,10 @@ flowchart TD
     AZ -->|resident role, own cases only| RR
     AZ -->|staff role only| Q
     AZ -->|staff role only| O
+    AZ -->|staff asks or withdraws, owning resident answers| CL
+    CL -->|Q/A, version bump, candidate cleared, event in one transaction| QA
+    CL --> C
+    QA -->|answered text as untrusted data| O
     I -->|case and event in one transaction| C
     I --> E
     O --> G
