@@ -1,0 +1,73 @@
+December 6, 2026 — independent clean setup by Codex
+Source copied without .env, local database, venv, or cache files.
+New Python 3.10 virtual environment; pip install -r requirements.txt succeeded.
+Resolved versions are now pinned in requirements.txt.
+
+Service test output:
+test_logged_out_and_forged_tokens_are_denied_everywhere (tests.test_access.AccessTests) ... ok
+test_non_numeric_case_ids_are_not_found (tests.test_access.AccessTests) ... ok
+test_owner_is_taken_from_session_not_arguments (tests.test_access.AccessTests) ... ok
+test_resident_cannot_read_another_residents_request (tests.test_access.AccessTests) ... ok
+test_resident_cannot_use_staff_operations (tests.test_access.AccessTests) ... ok
+test_resident_view_hides_internal_fields (tests.test_access.AccessTests) ... ok
+test_session_ended_during_generation_cannot_write (tests.test_access.AccessTests) ... ok
+test_signed_out_token_is_denied (tests.test_access.AccessTests) ... ok
+test_staff_cannot_submit_as_resident (tests.test_access.AccessTests) ... ok
+test_database_stores_hashes_not_passwords_or_tokens (tests.test_auth.PasswordStorageTests) ... ok
+test_hashes_are_salted_and_verify (tests.test_auth.PasswordStorageTests) ... ok
+test_malformed_hash_never_verifies (tests.test_auth.PasswordStorageTests) ... ok
+test_password_and_username_rules (tests.test_auth.PasswordStorageTests) ... ok
+test_database_rejects_unknown_roles (tests.test_auth.SessionTests) ... ok
+test_lockout_after_repeated_failures (tests.test_auth.SessionTests) ... ok
+test_logout_ends_session (tests.test_auth.SessionTests) ... ok
+test_resident_registration_cannot_choose_role (tests.test_auth.SessionTests) ... ok
+test_sessions_expire (tests.test_auth.SessionTests) ... ok
+test_username_is_case_insensitive_and_unique (tests.test_auth.SessionTests) ... ok
+test_wrong_and_unknown_logins_give_same_error (tests.test_auth.SessionTests) ... ok
+test_creates_staff_without_echoing_password (tests.test_queue.ManageCliTests) ... ok
+test_mismatched_or_weak_passwords_create_nothing (tests.test_queue.ManageCliTests) ... ok
+test_accounts_cases_and_events_survive_restart (tests.test_queue.PersistenceTests) ... ok
+test_counts (tests.test_queue.QueueTests) ... ok
+test_overdue_listed_first_and_filtered (tests.test_queue.QueueTests) ... ok
+test_search_by_text_resident_assignee_and_id (tests.test_queue.QueueTests) ... ok
+test_status_priority_and_safety_filters (tests.test_queue.QueueTests) ... ok
+test_approval_records_attribution_and_edit_flag (tests.test_workflow.WorkflowTests) ... ok
+test_case_changed_during_generation_is_not_overwritten (tests.test_workflow.WorkflowTests) ... ok
+test_failed_retry_keeps_prior_candidate (tests.test_workflow.WorkflowTests) ... ok
+test_invalid_candidates_fall_back_to_manual_review (tests.test_workflow.WorkflowTests) ... ok
+test_invalid_transitions_and_inputs (tests.test_workflow.WorkflowTests) ... ok
+test_manual_failure_path_to_completion (tests.test_workflow.WorkflowTests) ... ok
+test_original_report_and_events_are_protected_in_database (tests.test_workflow.WorkflowTests) ... ok
+test_safety_terms (tests.test_workflow.WorkflowTests) ... ok
+test_state_change_and_event_are_atomic (tests.test_workflow.WorkflowTests) ... ok
+test_valid_candidate_never_approves (tests.test_workflow.WorkflowTests) ... ok
+test_version_conflicts_reject_stale_writes (tests.test_workflow.WorkflowTests) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 6.669s
+
+OK
+
+Interface test output:
+test_resident_never_reaches_staff_controls (ui_tests.test_app.AppTests) ... 2026-12-06 19:03:23.781 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_resident_registers_submits_with_explicit_entry_and_sees_only_own (ui_tests.test_app.AppTests) ... 2026-12-06 19:03:24.165 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_sign_out_clears_widget_state_and_session (ui_tests.test_app.AppTests) ... 2026-12-06 19:03:24.546 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_signed_out_sees_only_sign_in_and_no_role_selector (ui_tests.test_app.AppTests) ... 2026-12-06 19:03:36.332 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_staff_manual_failure_approval_and_resident_completion (ui_tests.test_app.AppTests) ... 2026-12-06 19:03:36.587 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_switching_requests_does_not_carry_review_inputs (ui_tests.test_app.AppTests) ... 2026-12-06 19:03:37.100 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_wrong_password_is_rejected (ui_tests.test_app.AppTests) ... 2026-12-06 19:03:37.552 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 14.116s
+
+OK
+
+Streamlit launched on 127.0.0.1:8512 using only this environment.
+No API key or review credentials were included in this clean source copy.
