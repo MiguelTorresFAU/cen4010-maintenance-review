@@ -1,3 +1,4 @@
+test_every_session_operation_is_covered_by_these_checks (tests.test_access.AccessTests) ... ok
 test_logged_out_and_forged_tokens_are_denied_everywhere (tests.test_access.AccessTests) ... ok
 test_non_numeric_case_ids_are_not_found (tests.test_access.AccessTests) ... ok
 test_owner_is_taken_from_session_not_arguments (tests.test_access.AccessTests) ... ok
@@ -18,6 +19,30 @@ test_resident_registration_cannot_choose_role (tests.test_auth.SessionTests) ...
 test_sessions_expire (tests.test_auth.SessionTests) ... ok
 test_username_is_case_insensitive_and_unique (tests.test_auth.SessionTests) ... ok
 test_wrong_and_unknown_logins_give_same_error (tests.test_auth.SessionTests) ... ok
+test_database_rejects_answers_from_anyone_but_the_owner (tests.test_clarifications.ClarificationStorageTests) ... ok
+test_existing_database_without_clarification_tables_is_migrated (tests.test_clarifications.ClarificationStorageTests) ... ok
+test_questions_answers_persist_and_are_immutable (tests.test_clarifications.ClarificationStorageTests) ... ok
+test_answer_can_raise_but_never_clear_the_safety_prompt (tests.test_clarifications.ClarificationTests) ... ok
+test_answer_clears_old_candidate_and_stales_old_versions (tests.test_clarifications.ClarificationTests) ... ok
+test_draft_started_before_answer_cannot_save (tests.test_clarifications.ClarificationTests) ... ok
+test_drafting_receives_context_as_data_and_quotes_answers_with_provenance (tests.test_clarifications.ClarificationTests) ... ok
+test_duplicate_and_stale_answers_are_rejected (tests.test_clarifications.ClarificationTests) ... ok
+test_full_question_answer_review_complete_flow (tests.test_clarifications.ClarificationTests) ... ok
+test_open_question_answers_are_not_sent_before_they_exist (tests.test_clarifications.ClarificationTests) ... ok
+test_other_residents_cannot_read_or_answer (tests.test_clarifications.ClarificationTests) ... ok
+test_question_rules (tests.test_clarifications.ClarificationTests) ... ok
+test_queue_filter_and_count_for_awaiting_resident (tests.test_clarifications.ClarificationTests) ... ok
+test_staff_question_text_is_not_valid_evidence (tests.test_clarifications.ClarificationTests) ... ok
+test_withdrawal_unblocks_manual_review (tests.test_clarifications.ClarificationTests) ... ok
+test_wrong_roles_and_forged_identities_are_rejected (tests.test_clarifications.ClarificationTests) ... ok
+test_answer_quote_plus_exact_short_location_passes (tests.test_clarifications.QuoteRuleTests) ... ok
+test_location_alone_never_grounds_a_candidate (tests.test_clarifications.QuoteRuleTests) ... ok
+test_partial_or_unsupported_short_location_is_rejected (tests.test_clarifications.QuoteRuleTests) ... ok
+test_prompt_requires_report_or_answer_quote_and_makes_location_optional (tests.test_clarifications.QuoteRuleTests) ... ok
+test_quoting_the_entry_preference_is_rejected (tests.test_clarifications.QuoteRuleTests) ... ok
+test_report_quote_plus_exact_short_location_passes (tests.test_clarifications.QuoteRuleTests) ... ok
+test_service_accepts_exact_short_location_and_shows_provenance (tests.test_clarifications.QuoteRuleTests) ... ok
+test_short_report_or_answer_quote_is_still_rejected (tests.test_clarifications.QuoteRuleTests) ... ok
 test_creates_staff_without_echoing_password (tests.test_queue.ManageCliTests) ... ok
 test_mismatched_or_weak_passwords_create_nothing (tests.test_queue.ManageCliTests) ... ok
 test_accounts_cases_and_events_survive_restart (tests.test_queue.PersistenceTests) ... ok
@@ -38,6 +63,6 @@ test_valid_candidate_never_approves (tests.test_workflow.WorkflowTests) ... ok
 test_version_conflicts_reject_stale_writes (tests.test_workflow.WorkflowTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 6.790s
+Ran 63 tests in 10.338s
 
 OK
