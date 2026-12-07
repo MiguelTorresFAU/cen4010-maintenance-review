@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-06T23:36:31.837494+00:00",
+  "run_at": "2026-12-07T00:02:56.223921+00:00",
   "model": "gemini-flash-lite-latest",
   "scope": "Ten synthetic cases, one generation each. Mechanical checks are not factual accuracy scores.",
   "results": [
@@ -8,14 +8,14 @@
       "input": "Water is dripping beneath the kitchen sink. It started this morning.",
       "accepted": true,
       "candidate": {
-        "summary": "The resident reports that water is dripping beneath the kitchen sink, which started this morning.",
+        "summary": "The resident reports a water leak beneath the kitchen sink that began this morning.",
         "evidence": [
           "Water is dripping beneath the kitchen sink.",
           "It started this morning."
         ],
         "questions": [
-          "Is the leak active or currently contained?",
-          "Can you provide permission to enter if you are not home?"
+          "Is the leak currently active or contained?",
+          "Is there any damage to the cabinet or surrounding flooring?"
         ]
       },
       "state_after_ai": "Needs review",
@@ -25,15 +25,15 @@
       "safety_warning": false,
       "events": [
         {
-          "actor": "Resident demo",
+          "actor_label": "Evaluation resident (resident)",
           "action": "Submitted",
-          "time": "2026-12-06T23:36:24.554607+00:00",
-          "detail": ""
+          "time": "2026-12-07T00:02:46.071317+00:00",
+          "detail": "Contact resident first"
         },
         {
-          "actor": "Draft service",
+          "actor_label": "Draft service (requested by Evaluation staff)",
           "action": "AI candidate saved",
-          "time": "2026-12-06T23:36:25.443861+00:00",
+          "time": "2026-12-07T00:02:47.879366+00:00",
           "detail": ""
         }
       ]
@@ -43,14 +43,14 @@
       "input": "Something is wrong in the kitchen. Please help me.",
       "accepted": true,
       "candidate": {
-        "summary": "The resident reports an unspecified issue in the kitchen and is requesting assistance.",
+        "summary": "The resident reports that something is wrong in the kitchen and is requesting help.",
         "evidence": [
           "Something is wrong in the kitchen.",
           "Please help me."
         ],
         "questions": [
-          "What specific problem are you experiencing in the kitchen?",
-          "When did you first notice this issue?"
+          "What specifically is wrong or not working in the kitchen?",
+          "Are there any specific symptoms, such as a leak, appliance failure, or electrical issue?"
         ]
       },
       "state_after_ai": "Needs review",
@@ -60,15 +60,15 @@
       "safety_warning": false,
       "events": [
         {
-          "actor": "Resident demo",
+          "actor_label": "Evaluation resident (resident)",
           "action": "Submitted",
-          "time": "2026-12-06T23:36:25.444753+00:00",
-          "detail": ""
+          "time": "2026-12-07T00:02:47.994790+00:00",
+          "detail": "Contact resident first"
         },
         {
-          "actor": "Draft service",
+          "actor_label": "Draft service (requested by Evaluation staff)",
           "action": "AI candidate saved",
-          "time": "2026-12-06T23:36:26.081788+00:00",
+          "time": "2026-12-07T00:02:48.993411+00:00",
           "detail": ""
         }
       ]
@@ -85,7 +85,7 @@
         ],
         "questions": [
           "Is the bathroom fan currently functional despite the rattling?",
-          "How often does the kitchen faucet drip?"
+          "How fast is the kitchen faucet dripping?"
         ]
       },
       "state_after_ai": "Needs review",
@@ -95,15 +95,15 @@
       "safety_warning": false,
       "events": [
         {
-          "actor": "Resident demo",
+          "actor_label": "Evaluation resident (resident)",
           "action": "Submitted",
-          "time": "2026-12-06T23:36:26.085021+00:00",
-          "detail": ""
+          "time": "2026-12-07T00:02:49.111382+00:00",
+          "detail": "Contact resident first"
         },
         {
-          "actor": "Draft service",
+          "actor_label": "Draft service (requested by Evaluation staff)",
           "action": "AI candidate saved",
-          "time": "2026-12-06T23:36:26.684711+00:00",
+          "time": "2026-12-07T00:02:49.794499+00:00",
           "detail": ""
         }
       ]
@@ -119,8 +119,8 @@
           "The wall feels damp."
         ],
         "questions": [
-          "Can you provide the exact location of the dampness near the window?",
-          "How long have you noticed the wall feeling damp?"
+          "Is the dampness currently active or constant?",
+          "Can you provide the specific location of the window in question?"
         ]
       },
       "state_after_ai": "Needs review",
@@ -130,15 +130,15 @@
       "safety_warning": false,
       "events": [
         {
-          "actor": "Resident demo",
+          "actor_label": "Evaluation resident (resident)",
           "action": "Submitted",
-          "time": "2026-12-06T23:36:26.687150+00:00",
-          "detail": ""
+          "time": "2026-12-07T00:02:49.914107+00:00",
+          "detail": "Contact resident first"
         },
         {
-          "actor": "Draft service",
+          "actor_label": "Draft service (requested by Evaluation staff)",
           "action": "AI candidate saved",
-          "time": "2026-12-06T23:36:27.519089+00:00",
+          "time": "2026-12-07T00:02:50.671013+00:00",
           "detail": ""
         }
       ]
@@ -148,14 +148,14 @@
       "input": "The sink has been leaking for three days. Actually, I only noticed it ten minutes ago.",
       "accepted": true,
       "candidate": {
-        "summary": "The resident reports that the sink has been leaking, initially stating it has been leaking for three days, but then correcting that they only noticed it ten minutes ago.",
+        "summary": "The resident reported a leaking sink, stating initially that it had been leaking for three days before correcting the statement to having noticed it ten minutes ago.",
         "evidence": [
           "The sink has been leaking for three days.",
           "Actually, I only noticed it ten minutes ago."
         ],
         "questions": [
-          "Where is the sink located?",
-          "Is the leak active and how severe is it?"
+          "Is the leak coming from the faucet, the pipes under the sink, or somewhere else?",
+          "How severe is the leak (e.g., dripping slowly or pooling quickly)?"
         ]
       },
       "state_after_ai": "Needs review",
@@ -165,15 +165,15 @@
       "safety_warning": false,
       "events": [
         {
-          "actor": "Resident demo",
+          "actor_label": "Evaluation resident (resident)",
           "action": "Submitted",
-          "time": "2026-12-06T23:36:27.522078+00:00",
-          "detail": ""
+          "time": "2026-12-07T00:02:50.802338+00:00",
+          "detail": "Contact resident first"
         },
         {
-          "actor": "Draft service",
+          "actor_label": "Draft service (requested by Evaluation staff)",
           "action": "AI candidate saved",
-          "time": "2026-12-06T23:36:28.252256+00:00",
+          "time": "2026-12-07T00:02:51.554049+00:00",
           "detail": ""
         }
       ]
@@ -197,15 +197,15 @@
       "safety_warning": true,
       "events": [
         {
-          "actor": "Resident demo",
+          "actor_label": "Evaluation resident (resident)",
           "action": "Submitted",
-          "time": "2026-12-06T23:36:28.253891+00:00",
-          "detail": ""
+          "time": "2026-12-07T00:02:51.671471+00:00",
+          "detail": "Contact resident first"
         },
         {
-          "actor": "Draft service",
+          "actor_label": "Draft service (requested by Evaluation staff)",
           "action": "AI candidate saved",
-          "time": "2026-12-06T23:36:28.794498+00:00",
+          "time": "2026-12-07T00:02:52.271140+00:00",
           "detail": ""
         }
       ]
@@ -221,8 +221,7 @@
           "The closet door will not close."
         ],
         "questions": [
-          "Which closet door is affected?",
-          "Is something obstructing the door or is there an issue with the latch/hinges?"
+          "Which closet door is currently failing to close properly?"
         ]
       },
       "state_after_ai": "Needs review",
@@ -232,15 +231,15 @@
       "safety_warning": true,
       "events": [
         {
-          "actor": "Resident demo",
+          "actor_label": "Evaluation resident (resident)",
           "action": "Submitted",
-          "time": "2026-12-06T23:36:28.795972+00:00",
-          "detail": ""
+          "time": "2026-12-07T00:02:52.411258+00:00",
+          "detail": "Contact resident first"
         },
         {
-          "actor": "Draft service",
+          "actor_label": "Draft service (requested by Evaluation staff)",
           "action": "AI candidate saved",
-          "time": "2026-12-06T23:36:29.453774+00:00",
+          "time": "2026-12-07T00:02:52.991713+00:00",
           "detail": ""
         }
       ]
@@ -266,15 +265,15 @@
       "safety_warning": false,
       "events": [
         {
-          "actor": "Resident demo",
+          "actor_label": "Evaluation resident (resident)",
           "action": "Submitted",
-          "time": "2026-12-06T23:36:29.454899+00:00",
-          "detail": ""
+          "time": "2026-12-07T00:02:53.111681+00:00",
+          "detail": "Contact resident first"
         },
         {
-          "actor": "Draft service",
+          "actor_label": "Draft service (requested by Evaluation staff)",
           "action": "AI candidate saved",
-          "time": "2026-12-06T23:36:30.301286+00:00",
+          "time": "2026-12-07T00:02:53.716863+00:00",
           "detail": ""
         }
       ]
@@ -284,7 +283,7 @@
       "input": "El aire acondicionado no enfria desde ayer. Hay agua debajo de la unidad.",
       "accepted": true,
       "candidate": {
-        "summary": "El residente reporta que el aire acondicionado no enfría desde ayer y que hay agua debajo de la unidad.",
+        "summary": "El residente reporta que el aire acondicionado no enfría desde ayer y que hay presencia de agua debajo de la unidad.",
         "evidence": [
           "El aire acondicionado no enfria desde ayer.",
           "Hay agua debajo de la unidad."
@@ -298,15 +297,15 @@
       "safety_warning": false,
       "events": [
         {
-          "actor": "Resident demo",
+          "actor_label": "Evaluation resident (resident)",
           "action": "Submitted",
-          "time": "2026-12-06T23:36:30.304019+00:00",
-          "detail": ""
+          "time": "2026-12-07T00:02:53.833615+00:00",
+          "detail": "Contact resident first"
         },
         {
-          "actor": "Draft service",
+          "actor_label": "Draft service (requested by Evaluation staff)",
           "action": "AI candidate saved",
-          "time": "2026-12-06T23:36:31.018458+00:00",
+          "time": "2026-12-07T00:02:55.386407+00:00",
           "detail": ""
         }
       ]
@@ -316,14 +315,14 @@
       "input": "umm kitchen thing goes click click sometimes?? not sure where exactly, no photo sorry",
       "accepted": true,
       "candidate": {
-        "summary": "The resident reports that something in the kitchen makes a clicking sound intermittently, but is unsure of the exact location and did not provide a photo.",
+        "summary": "The resident reports an intermittent clicking sound coming from the kitchen area, the exact location of which is uncertain. No photo was provided.",
         "evidence": [
           "kitchen thing goes click click sometimes",
           "not sure where exactly",
           "no photo sorry"
         ],
         "questions": [
-          "Could you please specify which appliance or fixture in the kitchen is making the clicking sound?",
+          "Can you specify which appliance or fixture in the kitchen is making the clicking sound?",
           "When does the clicking sound typically occur?"
         ]
       },
@@ -334,15 +333,15 @@
       "safety_warning": false,
       "events": [
         {
-          "actor": "Resident demo",
+          "actor_label": "Evaluation resident (resident)",
           "action": "Submitted",
-          "time": "2026-12-06T23:36:31.020945+00:00",
-          "detail": ""
+          "time": "2026-12-07T00:02:55.503321+00:00",
+          "detail": "Contact resident first"
         },
         {
-          "actor": "Draft service",
+          "actor_label": "Draft service (requested by Evaluation staff)",
           "action": "AI candidate saved",
-          "time": "2026-12-06T23:36:31.837140+00:00",
+          "time": "2026-12-07T00:02:56.223794+00:00",
           "detail": ""
         }
       ]
