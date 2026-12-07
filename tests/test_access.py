@@ -25,7 +25,16 @@ class AccessTests(unittest.TestCase):
             'request_draft': lambda: s.request_draft(token, c, 0, None),
             'approve': lambda: s.approve(token, c, 0, 'Summary', 'Routine', 'Tech'),
             'advance': lambda: s.advance(token, c, 0, 'In progress'),
+            'clarifications': lambda: s.clarifications(token, c),
+            'ask_question': lambda: s.ask_question(token, c, 0, 'Is the leak still active?'),
+            'answer_question': lambda: s.answer_question(token, c, 1, 'Yes, still dripping.'),
+            'withdraw_question': lambda: s.withdraw_question(token, c, 0, 1),
         }
+
+    def test_every_session_operation_is_covered_by_these_checks(self):
+        public = {name for name, value in vars(type(self.service)).items() if not name.startswith('_') and callable(value)}
+        no_session = {'register_resident', 'create_staff_account', 'staff_exists', 'login', 'logout', 'close'}
+        self.assertEqual(public - no_session, set(self.calls(None)))
 
     def test_logged_out_and_forged_tokens_are_denied_everywhere(self):
         forged = [None, '', 'not-a-session', 1, {'role': 'staff', 'id': 1}, ('staff',), self.env.staff + 'x']
