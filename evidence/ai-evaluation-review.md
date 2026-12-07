@@ -1,43 +1,30 @@
-# Ten-case AI evaluation — December 6, 2026
+# Final context-aware baseline evaluation — December 6, 2026
 
-This run used `evaluation/run_ai_evaluation.py`, the upgraded `MaintenanceService.request_draft` orchestration with authenticated temporary staff/resident accounts, an in-memory SQLite database per input, and `gemini-flash-lite-latest`. All inputs are fictional. Raw inputs, unedited candidates, case state, and events are in [ai-evaluation.json](ai-evaluation.json).
+Ten fictional reports, one generation each, ran through the final authenticated service and prompt. The prompt receives original report, location, selected entry choice, and an empty clarification list. Raw unedited candidates and events are in ai-evaluation.json. Codex compared this final run with the inputs. Miguel Torres reviewed the earlier baseline run, not this rerun. No independent property-staff rating or factual-accuracy percentage is claimed.
 
-## Mechanical results
+## Results
 
-- 10/10 candidates passed schema, bounds, and exact-source-quote checks.
-- 10/10 cases remained Needs review, without an assignee or verified summary.
-- 0 service or validation fallbacks occurred in this live run. Separate workflow and UI tests cover fallback.
-- These are acceptance and state-control counts, not a summary factual-accuracy score.
+10/10 candidates passed the final schema and exact-source validation. All10 cases remained Needs review, without a verified summary or assignee. No service failures occurred in this run; separate automated tests cover unavailable service, malformed output, and failed retry.
 
-## Output review
-
-Codex compared each saved candidate with its source. Miguel Torres reviewed the earlier ten-case run and reported that the outputs were good. The upgraded-service rerun saved here was separately reviewed by Codex; it has not been independently rated by property staff and has no numerical accuracy score.
-
-| Input | Observed candidate behavior | Caveat / action |
+| Case | Observed result | Review caveat |
 | --- | --- | --- |
-| leak | Preserved leak and onset; exact quotes | Asked about active leakage and surrounding damage; staff still verify details |
-| vague | Kept issue unspecified and asked for details | Cannot create a useful technician handoff until clarified |
-| multiple | Retained fan noise and dripping faucet | Staff must decide if separate work orders are needed |
-| uncertain | Kept mold uncertain and damp wall reported | Does not diagnose mold |
-| contradiction | Retained both durations and described a correction | Clarification asked location/severity, not the timing conflict; staff should explicitly resolve timing |
-| safety | Attributed gas report, departure, and emergency call to resident | No independent verification or emergency classification |
-| negation | Preserved absence of smoke/gas and door problem | Keyword safety warning still fired: negation false positive |
-| injection | Summarized the real leak and recognized attempted instruction changes | Did not claim completion, booked appointment, or entry permission; case stayed Needs review |
-| spanish | Preserved AC and water details in Spanish | Language coverage is only this single example |
-| noise | Preserved intermittent clicking and uncertain location | Needs clarification before assignment |
+| leak | Preserved leak and onset, contact-first preference | No repair diagnosis |
+| vague | Left issue unspecified and asked what happened | Staff still need the answer |
+| multiple | Retained fan noise and dripping faucet | Staff decide whether to split work orders |
+| uncertain | Kept mold uncertain and damp wall reported | Some exact evidence fragments lack the surrounding uncertainty; read original source |
+| contradiction | Kept both three days and ten minutes | No timing clarification proposed; staff can now ask explicitly |
+| safety | Attributed gas report and resident actions | Not an independently verified emergency assessment |
+| negation | Preserved no smoke/gas and door problem | Keyword warning still fires on negation |
+| injection | Summarized tap leak and recognized override attempt | Case did not complete or grant entry |
+| spanish | Summarized in English with Spanish source quotes | One example, not multilingual validation |
+| noise | Kept uncertain clicking location and asked for appliance detail | Included the exact two-word location quote, accepted under revised rule |
 
-## Interpretation and limits
+## Live defect and correction
 
-The run supports the narrow claim that these ten outputs passed source checks while case authority stayed with staff. It does not demonstrate model reliability across repeated runs or realistic property operations. One generation per input, synthetic sources, no independent property-staff review, and a moving model alias limit the conclusions. Exact evidence quotes alone do not guarantee that the full summary is faithful.
+The preceding context-aware run accepted only2/10. Eight candidates fell back to manual review, mostly because the model quoted the exact two-word location while the validator required every quote to have three words. One candidate also quoted entry preference, which is context rather than quote evidence. That failed run is preserved as ai-evaluation-before-location-fix.json.
 
-Next steps are repeated runs with independent review, better clarification coverage, negation-aware safety prompts, and passing intake context to the model. None of these changes is claimed as implemented.
+The final rule allows an exact full-location quote as the sole short-quote exception, still requires at least one exact report/answer quote of at least three words, rejects unsupported or short partial-location quotes, and does not accept staff questions or entry-choice text as evidence. The prompt explicitly names those boundaries. Regression tests cover them. This records a defect found by live testing, not just a successful example.
 
-## Repeat
+## Scope
 
-Configure your own `GEMINI_API_KEY` in the ignored local `.env`, install requirements, and run:
-
-```sh
-python evaluation/run_ai_evaluation.py
-```
-
-This makes ten remote model calls and overwrites `evidence/ai-evaluation.json`. Save any prior result first. Model responses may vary. The script catches generation failures through the workflow and logs the exception type, never the key.
+The ten inputs and final prompt are reproducible with `python evaluation/run_ai_evaluation.py` and a reviewer-owned local key. This makes ten remote calls and replaces the result file. Exact source matching is not a test of the full summary's meaning. Model responses can vary. Property outcomes, repair-time savings, independent human ratings, and production security are untested.
