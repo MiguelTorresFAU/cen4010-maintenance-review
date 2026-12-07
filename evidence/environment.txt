@@ -1,7 +1,8 @@
-Verification date: 2026-12-06
-Python: 3.10.0
+Verified December 6, 2026
+Python 3.10
+Fresh-environment packages:
 streamlit 1.65.0
-google-genai 2.33.0
 python-dotenv 1.2.4
+google-genai 2.33.0
 certifi 2026.11.20
-Gemini model alias: gemini-flash-lite-latest; resolved service version may change
+Live model alias: gemini-flash-lite-latest
