@@ -16,17 +16,26 @@ sequenceDiagram
     Staff->>App: Sign in, filter queue, open request
     App->>Svc: queue(token, filters), get_request(token, id)
     Svc->>DB: Resolve token, require staff role
+    opt Report is missing information
+        Staff->>App: Ask one bounded question
+        App->>Svc: ask_question(token, id, version, text)
+        Svc->>DB: Require staff and no open question, store question, bump version, event
+        Note over Svc,DB: approve() is refused while the question is open
+        Resident->>App: Open My requests, read question, answer
+        App->>Svc: answer_question(token, id, question id, answer)
+        Svc->>DB: Owner only, one closure per question, bump version, clear old candidate, raise safety flag if needed, event
+    end
     Staff->>App: Prepare AI candidate
     App->>Svc: request_draft(token, id, version, client)
     alt Stale version or case already approved
         Svc-->>App: Reject before any AI call
     else Current version
         opt AI client configured
-            Svc->>AI: Description and drafting instructions
+            Svc->>AI: Report, location, entry choice, answered Q/A as untrusted data
             AI-->>Svc: JSON candidate or error
         end
         Svc->>DB: Re-check the session after generation
-        alt Valid schema and exact quotes, version unchanged
+        alt Valid schema and exact quotes from resident text, version unchanged
             Svc->>DB: Save candidate and event
         else Service or validation failure
             Svc->>DB: Record reason, keep any prior candidate
