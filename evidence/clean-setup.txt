@@ -101,3 +101,5 @@ OK
 
 Chrome full resident/staff clarification-to-completion walkthrough passed.
 No keys or database shipped in source copy.
+
+Streamlit was restarted on 127.0.0.1:8511 for the clarification walkthrough; successful sign-in, Q/A, live drafting, approval and completion were observed in Chrome.
