@@ -32,8 +32,8 @@ def run():
  results=[]
  for label, source in CASES:
   captured={}
-  def capture(description, sdk):
-   candidate=original(description,sdk); captured['candidate']=candidate; return candidate
+  def capture(description, sdk, context=None):
+   candidate=original(description,sdk,context); captured['candidate']=candidate; return candidate
   service_module.generate_draft=capture
   # Throwaway in-memory accounts with random passwords; nothing is stored or printed.
   store=service_module.MaintenanceService(':memory:')
