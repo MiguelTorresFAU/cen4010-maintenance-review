@@ -1,11 +1,15 @@
 stateDiagram-v2
     [*] --> NeedsReview: signed-in resident submits with explicit entry choice
     NeedsReview --> NeedsReview: staff requests AI candidate or failure is recorded
+    NeedsReview --> AwaitingResident: staff asks one clarification question
+    AwaitingResident --> NeedsReview: owning resident answers (old AI candidate cleared)
+    AwaitingResident --> NeedsReview: staff withdraws the question
     NeedsReview --> Assigned: staff verifies, chooses priority and assignee, approves
     Assigned --> InProgress: staff starts work
     InProgress --> Completed: staff confirms completion
     Completed --> [*]
     note right of NeedsReview
         Overdue when the 24-hour demo review target passes.
-        Every transition is staff-only and version-checked.
+        Every transition is version-checked; only staff approve or advance.
+        AwaitingResident is a sub-state of Needs review (status unchanged); approval is blocked there.
     end note
