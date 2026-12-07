@@ -2,10 +2,10 @@
 
 | File | Describes |
 | --- | --- |
-| workflow-tests.txt, ui-tests.txt | Final63 service and11 interface tests |
+| workflow-tests.txt, ui-tests.txt | Final 63 service and 11 interface tests |
 | clean-setup.txt, environment.txt | Fresh pinned dependency environment, final clean-source tests; versions unchanged |
 | ai-evaluation.json, ai-evaluation-review.md | Final context-aware ten-case baseline and review |
-| ai-evaluation-before-location-fix.json | Preserved failed run:2/10 accepted before narrow quote-rule correction |
+| ai-evaluation-before-location-fix.json | Preserved failed run: 2/10 accepted before narrow quote-rule correction |
 | clarification-live-ai.json, clarification-review.md | Three final before/after pairs (six calls) and review |
 | staff-clarification.png, resident-clarification.png, resident-clarification-completed.png | Current Chrome clarification walkthrough; embedded in final PDF |
 | staff-upgraded.png, resident-upgraded.png | Historical account-only walkthrough |
