@@ -39,3 +39,15 @@ def build(db=':memory:', real_clock=False):
                            staff=service.login('staff_test', password),
                            a=service.login('resident_a', password),
                            b=service.login('resident_b', password))
+
+
+def recording_client(payload, during=None):
+    """Fake SDK that records each prompt and can run `during()` mid-generation to simulate a concurrent change."""
+    prompts = []
+
+    def generate_content(**kwargs):
+        prompts.append(json.loads(kwargs['contents']))
+        if during:
+            during()
+        return SimpleNamespace(text=json.dumps(payload))
+    return SimpleNamespace(models=SimpleNamespace(generate_content=generate_content)), prompts
