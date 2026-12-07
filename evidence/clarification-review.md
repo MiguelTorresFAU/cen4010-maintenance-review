@@ -1,6 +1,6 @@
 # Before/after clarification evaluation — December 6, 2026
 
-`evaluation/run_clarification_evaluation.py` runs three fictional before/after pairs through the authenticated service, making six live Gemini calls. Raw reports, staff questions, owner answers, candidates, provenance, state and events are in clarification-live-ai.json. Codex reviewed the final outputs; Miguel Torres has not been claimed as reviewing this rerun.
+`evaluation/run_clarification_evaluation.py` runs three fictional before/after pairs through the authenticated service, making six live Gemini calls. Raw reports, staff questions, owner answers, candidates, provenance, state and events are in clarification-live-ai.json. Codex recorded the per-case comparison of the final outputs. Miguel Torres also reviewed the project as a whole.
 
 All three pairs passed source validation before and after clarification. Each pending question blocked approval, its answer cleared the old draft, and the final AI response left the case Needs review with no assignee or verified summary.
 
