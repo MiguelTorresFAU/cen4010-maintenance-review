@@ -4,7 +4,7 @@ Ten fictional reports, one generation each, ran through the final authenticated 
 
 ## Results
 
-10/10 candidates passed the final schema and exact-source validation. All10 cases remained Needs review, without a verified summary or assignee. No service failures occurred in this run; separate automated tests cover unavailable service, malformed output, and failed retry.
+10/10 candidates passed the final schema and exact-source validation. All 10 cases remained Needs review, without a verified summary or assignee. No service failures occurred in this run; separate automated tests cover unavailable service, malformed output, and failed retry.
 
 | Case | Observed result | Review caveat |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Ten fictional reports, one generation each, ran through the final authenticated 
 
 ## Live defect and correction
 
-The preceding context-aware run accepted only2/10. Eight candidates fell back to manual review, mostly because the model quoted the exact two-word location while the validator required every quote to have three words. One candidate also quoted entry preference, which is context rather than quote evidence. That failed run is preserved as ai-evaluation-before-location-fix.json.
+The preceding context-aware run accepted only 2/10. Eight candidates fell back to manual review, mostly because the model quoted the exact two-word location while the validator required every quote to have three words. One candidate also quoted entry preference, which is context rather than quote evidence. That failed run is preserved as ai-evaluation-before-location-fix.json.
 
 The final rule allows an exact full-location quote as the sole short-quote exception, still requires at least one exact report/answer quote of at least three words, rejects unsupported or short partial-location quotes, and does not accept staff questions or entry-choice text as evidence. The prompt explicitly names those boundaries. Regression tests cover them. This records a defect found by live testing, not just a successful example.
 
