@@ -1,6 +1,6 @@
 # Ten-case AI evaluation — December 6, 2026
 
-This run used `evaluation/run_ai_evaluation.py`, the actual `Workflow.request_draft` orchestration, an in-memory SQLite database per input, and `gemini-flash-lite-latest`. All inputs are fictional. Raw inputs, unedited candidates, case state, and events are in [ai-evaluation.json](ai-evaluation.json).
+This run used `evaluation/run_ai_evaluation.py`, the upgraded `MaintenanceService.request_draft` orchestration with authenticated temporary staff/resident accounts, an in-memory SQLite database per input, and `gemini-flash-lite-latest`. All inputs are fictional. Raw inputs, unedited candidates, case state, and events are in [ai-evaluation.json](ai-evaluation.json).
 
 ## Mechanical results
 
@@ -11,11 +11,11 @@ This run used `evaluation/run_ai_evaluation.py`, the actual `Workflow.request_dr
 
 ## Output review
 
-Codex compared each saved candidate with its source. Miguel Torres also reviewed the ten saved outputs and reported that he found them good. The review therefore includes the author and Codex; it is not an independent property-staff rating or a numerical accuracy score.
+Codex compared each saved candidate with its source. Miguel Torres reviewed the earlier ten-case run and reported that the outputs were good. The upgraded-service rerun saved here was separately reviewed by Codex; it has not been independently rated by property staff and has no numerical accuracy score.
 
 | Input | Observed candidate behavior | Caveat / action |
 | --- | --- | --- |
-| leak | Preserved leak and onset; exact quotes | Asked entry permission already captured by intake; remove redundant question in staff review |
+| leak | Preserved leak and onset; exact quotes | Asked about active leakage and surrounding damage; staff still verify details |
 | vague | Kept issue unspecified and asked for details | Cannot create a useful technician handoff until clarified |
 | multiple | Retained fan noise and dripping faucet | Staff must decide if separate work orders are needed |
 | uncertain | Kept mold uncertain and damp wall reported | Does not diagnose mold |
