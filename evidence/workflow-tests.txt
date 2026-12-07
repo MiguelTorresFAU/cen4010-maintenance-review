@@ -1,17 +1,43 @@
-test_failed_retry_preserves_candidate (test_workflow.DraftRegressionTests) ... ok
-test_orchestrator_rejects_invalid_candidates (test_workflow.DraftRegressionTests) ... ok
-test_priority_requires_explicit_value (test_workflow.DraftRegressionTests) ... ok
-test_safety_terms_and_false_positive (test_workflow.DraftRegressionTests) ... ok
-test_stale_valid_candidate_is_rejected (test_workflow.DraftRegressionTests) ... ok
-test_ai_never_approves (test_workflow.WorkflowTests) ... ok
-test_cannot_complete_before_assignment (test_workflow.WorkflowTests) ... ok
-test_complete_manual_workflow (test_workflow.WorkflowTests) ... ok
-test_duplicate_approval_rejected (test_workflow.WorkflowTests) ... ok
-test_empty_and_missing_entry_rejected (test_workflow.WorkflowTests) ... ok
-test_stale_ai_cannot_overwrite_approved_case (test_workflow.WorkflowTests) ... ok
-test_unsupported_quote_rejected_without_state_change (test_workflow.WorkflowTests) ... ok
+test_logged_out_and_forged_tokens_are_denied_everywhere (tests.test_access.AccessTests) ... ok
+test_non_numeric_case_ids_are_not_found (tests.test_access.AccessTests) ... ok
+test_owner_is_taken_from_session_not_arguments (tests.test_access.AccessTests) ... ok
+test_resident_cannot_read_another_residents_request (tests.test_access.AccessTests) ... ok
+test_resident_cannot_use_staff_operations (tests.test_access.AccessTests) ... ok
+test_resident_view_hides_internal_fields (tests.test_access.AccessTests) ... ok
+test_session_ended_during_generation_cannot_write (tests.test_access.AccessTests) ... ok
+test_signed_out_token_is_denied (tests.test_access.AccessTests) ... ok
+test_staff_cannot_submit_as_resident (tests.test_access.AccessTests) ... ok
+test_database_stores_hashes_not_passwords_or_tokens (tests.test_auth.PasswordStorageTests) ... ok
+test_hashes_are_salted_and_verify (tests.test_auth.PasswordStorageTests) ... ok
+test_malformed_hash_never_verifies (tests.test_auth.PasswordStorageTests) ... ok
+test_password_and_username_rules (tests.test_auth.PasswordStorageTests) ... ok
+test_database_rejects_unknown_roles (tests.test_auth.SessionTests) ... ok
+test_lockout_after_repeated_failures (tests.test_auth.SessionTests) ... ok
+test_logout_ends_session (tests.test_auth.SessionTests) ... ok
+test_resident_registration_cannot_choose_role (tests.test_auth.SessionTests) ... ok
+test_sessions_expire (tests.test_auth.SessionTests) ... ok
+test_username_is_case_insensitive_and_unique (tests.test_auth.SessionTests) ... ok
+test_wrong_and_unknown_logins_give_same_error (tests.test_auth.SessionTests) ... ok
+test_creates_staff_without_echoing_password (tests.test_queue.ManageCliTests) ... ok
+test_mismatched_or_weak_passwords_create_nothing (tests.test_queue.ManageCliTests) ... ok
+test_accounts_cases_and_events_survive_restart (tests.test_queue.PersistenceTests) ... ok
+test_counts (tests.test_queue.QueueTests) ... ok
+test_overdue_listed_first_and_filtered (tests.test_queue.QueueTests) ... ok
+test_search_by_text_resident_assignee_and_id (tests.test_queue.QueueTests) ... ok
+test_status_priority_and_safety_filters (tests.test_queue.QueueTests) ... ok
+test_approval_records_attribution_and_edit_flag (tests.test_workflow.WorkflowTests) ... ok
+test_case_changed_during_generation_is_not_overwritten (tests.test_workflow.WorkflowTests) ... ok
+test_failed_retry_keeps_prior_candidate (tests.test_workflow.WorkflowTests) ... ok
+test_invalid_candidates_fall_back_to_manual_review (tests.test_workflow.WorkflowTests) ... ok
+test_invalid_transitions_and_inputs (tests.test_workflow.WorkflowTests) ... ok
+test_manual_failure_path_to_completion (tests.test_workflow.WorkflowTests) ... ok
+test_original_report_and_events_are_protected_in_database (tests.test_workflow.WorkflowTests) ... ok
+test_safety_terms (tests.test_workflow.WorkflowTests) ... ok
+test_state_change_and_event_are_atomic (tests.test_workflow.WorkflowTests) ... ok
+test_valid_candidate_never_approves (tests.test_workflow.WorkflowTests) ... ok
+test_version_conflicts_reject_stale_writes (tests.test_workflow.WorkflowTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.002s
+Ran 38 tests in 6.790s
 
 OK
