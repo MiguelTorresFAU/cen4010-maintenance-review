@@ -1,22 +1,44 @@
 flowchart TD
-    R[Resident intake view] --> I[Case Intake: Workflow.create]
-    I --> S[(Case Record and State Store: SQLite cases and events)]
-    I --> P[Deterministic safety prompt]
-    H[Human Workbench: staff review] --> O[Workflow Orchestrator: request_draft]
-    O --> G[Gemini candidate generation]
-    G --> V[Schema and source-quote checks]
-    V -->|Valid candidate| S
-    O -->|Generation or validation failure| S
-    S -->|Source and candidate| H
-    H -->|Explicit priority and approval| A[Workflow.approve / version check]
-    A --> S
-    S --> Q[Task and Queue Service: Workflow.queue / query]
-    Q --> H
-    S --> M[Deadline and SLA Monitor: passive check on case open]
-    M --> H
-    V -->|Invalid candidate| S
-    H --> P
-    H --> T[Workflow.advance / permitted status transitions]
-    T --> S
-    S --> AUD[Outcome and Audit Record: SQLite events readout]
-    S -->|Requested by resident view| U[Staff-confirmed status]
+    subgraph UI["Streamlit app.py: presentation only, holds an opaque token"]
+        L["Sign in and resident registration"]
+        RV["Resident: intake with explicit entry choice, My requests"]
+        SV["Human Workbench: queue filters, review, approval, status"]
+    end
+    CLI["manage.py create-staff (local, getpass)"]
+    subgraph SVC["Service layer: service.MaintenanceService"]
+        AU["Identity: scrypt verify, lockout, session issue"]
+        AZ["Session check: token hash to user id and role from database"]
+        I["Case Intake: submit_request"]
+        Q["Task and Queue Service: queue, queue_counts"]
+        O["Workflow Orchestrator: request_draft, approve, advance"]
+        RR["Resident reads: my_requests, get_request, timeline"]
+        V["Schema and exact-quote checks"]
+        M["Deadline and SLA Monitor: overdue computed in queue and counts"]
+    end
+    subgraph DB["SQLite maintenance.sqlite3"]
+        U[("users: scrypt hashes, roles")]
+        SE[("sessions: SHA-256 token hashes, expiry")]
+        C[("cases: Case Record and State Store, owner, version")]
+        E[("events: Outcome and Audit Record, append-only triggers")]
+    end
+    G["Gemini candidate generation"]
+    L -->|username and password| AU
+    AU --> U
+    AU -->|new token| SE
+    CLI --> U
+    RV -->|token and request data| AZ
+    SV -->|token, action, expected version| AZ
+    AZ --> SE
+    AZ -->|resident role, own cases only| I
+    AZ -->|resident role, own cases only| RR
+    AZ -->|staff role only| Q
+    AZ -->|staff role only| O
+    I -->|case and event in one transaction| C
+    I --> E
+    O --> G
+    G --> V
+    V -->|valid candidate or recorded failure| C
+    O -->|version-checked change and event| E
+    Q --> C
+    M --> C
+    RR -->|milestone events only| E
