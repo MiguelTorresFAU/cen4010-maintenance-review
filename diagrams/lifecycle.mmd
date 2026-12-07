@@ -1,7 +1,11 @@
 stateDiagram-v2
-    [*] --> NeedsReview: resident submits
-    NeedsReview --> NeedsReview: AI candidate or manual fallback
-    NeedsReview --> Assigned: staff verification and explicit approval
+    [*] --> NeedsReview: signed-in resident submits with explicit entry choice
+    NeedsReview --> NeedsReview: staff requests AI candidate or failure is recorded
+    NeedsReview --> Assigned: staff verifies, chooses priority and assignee, approves
     Assigned --> InProgress: staff starts work
     InProgress --> Completed: staff confirms completion
     Completed --> [*]
+    note right of NeedsReview
+        Overdue when the 24-hour demo review target passes.
+        Every transition is staff-only and version-checked.
+    end note
