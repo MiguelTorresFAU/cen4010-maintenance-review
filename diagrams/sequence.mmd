@@ -1,35 +1,46 @@
 sequenceDiagram
     actor Resident
-    participant App as Streamlit views
-    participant Flow as Workflow
-    participant Store as SQLite cases and events
-    participant AI as Gemini
     actor Staff
-    Resident->>App: Submit fictional report and entry preference
-    App->>Flow: create
-    Flow->>Store: Case Needs review and submission event
-    Staff->>App: Prepare candidate
-    App->>Flow: request_draft(case, version)
-    Flow->>Store: Read source and verify version
-    opt Client configured and case version current
-        Flow->>AI: Source text and drafting instructions
-        AI-->>Flow: JSON candidate or error
+    participant App as Streamlit app
+    participant Svc as MaintenanceService
+    participant DB as SQLite
+    participant AI as Gemini
+    Resident->>App: Sign in with username and password
+    App->>Svc: login
+    Svc->>DB: Check lockout, verify scrypt hash
+    Svc->>DB: Store SHA-256 hash of a new session token
+    Svc-->>App: Opaque token, kept in server-side session state
+    Resident->>App: Location, description, explicit entry choice
+    App->>Svc: submit_request(token, report)
+    Svc->>DB: Resolve token to resident, insert owned case and event in one transaction
+    Staff->>App: Sign in, filter queue, open request
+    App->>Svc: queue(token, filters), get_request(token, id)
+    Svc->>DB: Resolve token, require staff role
+    Staff->>App: Prepare AI candidate
+    App->>Svc: request_draft(token, id, version, client)
+    alt Stale version or case already approved
+        Svc-->>App: Reject before any AI call
+    else Current version
+        opt AI client configured
+            Svc->>AI: Description and drafting instructions
+            AI-->>Svc: JSON candidate or error
+        end
+        Svc->>DB: Re-check the session after generation
+        alt Valid schema and exact quotes, version unchanged
+            Svc->>DB: Save candidate and event
+        else Service or validation failure
+            Svc->>DB: Record reason, keep any prior candidate
+        else Session ended or version changed
+            Svc-->>App: Reject the write
+        end
     end
-    Flow->>Flow: Validate schema and exact source quotes
-    alt Valid candidate and unchanged version
-        Flow->>Store: Save candidate and event
-    else Generation or validation failure
-        Flow->>Store: Record reason and preserve any prior candidate
-    else Version conflict
-        Flow-->>App: Reject stale update and ask to reload
-    end
-    App-->>Staff: Original text, candidate, entry preference
-    Staff->>App: Edit summary, choose priority and assignee, confirm
-    App->>Flow: approve(case, version, verified values)
-    Flow->>Store: Atomic assignment and attributed event
-    Resident->>App: Request status view
-    App->>Store: Read staff-confirmed status
-    App-->>Resident: Display status and verified summary
+    Staff->>App: Verify summary, choose priority and assignee, confirm
+    App->>Svc: approve(token, id, version, values)
+    Svc->>DB: Require staff, set Assigned and attributed event atomically
     Staff->>App: Mark In progress, then Completed
-    App->>Flow: advance with expected version
-    Flow->>Store: Validate transition and update case and event atomically
+    App->>Svc: advance(token, id, version, next status)
+    Svc->>DB: Version-checked transition and event
+    Resident->>App: Open My requests
+    App->>Svc: my_requests(token), timeline(token, id)
+    Svc->>DB: Only cases owned by the session user, milestone events only
+    Svc-->>App: Status, staff-confirmed summary, progress timeline
