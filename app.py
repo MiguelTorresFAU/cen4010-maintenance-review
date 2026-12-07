@@ -12,7 +12,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from service import AccessDenied, AuthError, MaintenanceService, NotFound
-from workflow import ENTRY_CHOICES, NEXT_STATUS, PRIORITIES, STATUSES
+from workflow import ANSWER_LIMIT, ENTRY_CHOICES, NEXT_STATUS, PRIORITIES, QUESTION_LIMIT, STATUSES
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / '.env')
@@ -21,6 +21,7 @@ service = MaintenanceService(os.environ.get('MAINTENANCE_DB', str(ROOT / 'mainte
 
 ENTRY_HELP = ['Staff contact you before any visit.', 'Maintenance may enter if you are not home.',
               'Maintenance may not enter unless you are present.']
+SOURCE_LABELS = {'report': 'original report', 'location': 'location'}
 STATUS_COLOR = {'Needs review': 'orange', 'Assigned': 'blue', 'In progress': 'violet', 'Completed': 'green'}
 EMERGENCY = ('If there is immediate danger, leave the area and contact local emergency services and your property’s '
              'emergency maintenance line. This prototype does not dispatch help.')
@@ -163,9 +164,34 @@ def resident_case(token, case):
                 st.write('Waiting for staff review.')
             if case['status'] != 'Completed':
                 st.caption('No appointment has been scheduled through this app.')
+    resident_questions(token, case)
     st.markdown('**Progress**')
     for item in act(lambda: service.timeline(token, case['id'])) or []:
         st.markdown(f"- {item['step']} — {when(item['time'])}")
+
+
+def resident_questions(token, case):
+    questions = act(lambda: service.clarifications(token, case['id'])) or []
+    if not questions:
+        return
+    st.markdown('**Questions from staff**')
+    for item in questions:
+        with st.container(border=True):
+            st.caption(f"Staff asked · {when(item['asked_at'])}")
+            st.text(item['question'])
+            if item['state'] == 'Answered':
+                st.caption(f"Your answer · {when(item['closed_at'])}")
+                st.text(item['answer'])
+            elif item['state'] == 'Withdrawn':
+                st.caption('Staff withdrew this question; no answer is needed.')
+            else:
+                st.warning('Staff are waiting for your answer before they can approve this request.')
+                with st.form(f"answer-{item['id']}"):
+                    answer = st.text_area('Your answer', key=f"answer_text_{item['id']}", max_chars=ANSWER_LIMIT)
+                    submitted = st.form_submit_button('Send answer', type='primary', key=f"answer_submit_{item['id']}")
+                if submitted and act(lambda: service.answer_question(token, case['id'], item['id'], answer)):
+                    notice('Answer sent. Staff will see it with your request.')
+                    st.rerun()
 
 
 # ----- staff --------------------------------------------------------------------------------------
@@ -176,8 +202,8 @@ def staff_screen(token, user):
     counts = act(lambda: service.queue_counts(token))
     if not counts:
         return
-    for column, label in zip(st.columns(6), ('Needs review', 'Overdue', 'Assigned', 'In progress', 'Completed',
-                                             'Open safety flags')):
+    for column, label in zip(st.columns(7), ('Needs review', 'Overdue', 'Awaiting resident', 'Assigned',
+                                             'In progress', 'Completed', 'Open safety flags')):
         column.metric(label, counts[label])
     with st.container(border=True):
         a, b, c, d = st.columns([3, 1.4, 3, 1.6])
@@ -186,15 +212,17 @@ def staff_screen(token, user):
         search = c.text_input('Search', key='f_search', placeholder='#id, location, resident, assignee, or text')
         overdue = d.checkbox('Overdue only', key='f_overdue')
         safety = d.checkbox('Safety flags only', key='f_safety')
+        awaiting = d.checkbox('Awaiting resident only', key='f_awaiting')
     rows = act(lambda: service.queue(token, statuses or None, None if priority == 'Any' else priority,
-                                     search, overdue, safety)) or []
+                                     search, overdue, safety, awaiting)) or []
     st.caption(f'{len(rows)} request(s) match. Overdue requests are listed first.')
     if not rows:
         st.info('No requests match these filters.')
         return
     st.dataframe([{'#': r['id'], 'Status': r['status'], 'Priority': r['priority'], 'Location': r['location'],
                    'Resident': r['resident'], 'Assigned to': r['assigned_to'],
-                   'Flags': ' '.join(f for f, on in (('Overdue', r['overdue']), ('Safety', r['safety_flag'])) if on),
+                   'Flags': ' '.join(f for f, on in (('Overdue', r['overdue']), ('Safety', r['safety_flag']),
+                                                       ('Awaiting resident', r['awaiting_resident'])) if on),
                    'Submitted': when(r['submitted'])} for r in rows], hide_index=True, width='stretch')
     labels = {r['id']: f"#{r['id']} · {r['location']} · {r['status']}" for r in rows}
     selected = st.selectbox('Open request', list(labels), format_func=labels.get, key='staff_selected')
@@ -211,20 +239,31 @@ def staff_case(token, case):
     if case['overdue']:
         st.warning('This request has passed its 24-hour demo review target.')
     if case['safety_flag']:
-        st.warning('Possible safety concern in the report. Verify urgency and follow property policy.')
+        st.warning('Possible safety concern in the report or a resident answer. Verify urgency and follow '
+                   'property policy.')
+    questions = act(lambda: service.clarifications(token, case['id'])) or []
     source, draft = st.columns(2)
     with source.container(border=True):
-        st.markdown('**Original resident report**')
+        st.markdown('**Resident source text** · immutable')
+        st.caption('Original report')
         st.text(case['description'])
-        st.caption(f"Location: {case['location']}  ·  Entry: {case['entry_permission']}")
+        st.caption('Location')
+        st.text(case['location'])
+        st.caption(f"Entry preference chosen by resident: {case['entry_permission']} (staff confirm)")
+        for item in questions:
+            if item['state'] == 'Answered':
+                st.caption(f"Resident answer to Q#{item['id']}")
+                st.text(item['answer'])
     with draft.container(border=True):
         st.markdown(f"**AI candidate** · {case['ai_state']}")
         candidate = case['candidate']
         if candidate:
             st.text(candidate['summary'])
-            st.caption('Exact quotes from the report')
-            for quote in candidate['evidence']:
-                st.text(f'“{quote}”')
+            st.caption('Exact quotes, matched by the service against the resident source text')
+            for item in case['evidence']:
+                where = ', '.join(SOURCE_LABELS.get(key, key.replace('answer:', 'answer to Q#'))
+                                  for key in item['sources'])
+                st.text(f"“{item['quote']}” — {where}")
             if candidate['questions']:
                 st.caption('Suggested clarification questions')
                 for question in candidate['questions']:
@@ -241,7 +280,10 @@ def staff_case(token, case):
                            'Drafting failed and was recorded. Any earlier candidate was kept. Continue manually.',
                            'success' if ok else 'warning')
                     st.rerun()
-    if case['status'] == 'Needs review':
+    staff_questions(token, case, questions)
+    if case['status'] == 'Needs review' and case['awaiting_resident']:
+        st.info('Approval is blocked until the resident answers the open question or staff withdraws it.')
+    elif case['status'] == 'Needs review':
         with st.form(f"review-{case['id']}-{case['version']}"):
             st.markdown('**Staff approval**')
             summary = st.text_area('Verified work-order summary', key=f"approve_summary_{case['id']}_{case['version']}",
@@ -273,6 +315,39 @@ def staff_case(token, case):
         st.dataframe([{'Time': when(e['time']), 'Actor': e['actor_label'], 'Action': e['action'], 'Detail': e['detail']}
                       for e in act(lambda: service.timeline(token, case['id'])) or []],
                      hide_index=True, width='stretch')
+
+
+def staff_questions(token, case, questions):
+    scope = f"{case['id']}_{case['version']}"
+    with st.container(border=True):
+        st.markdown('**Clarification with resident**')
+        for item in questions:
+            st.caption(f"Q#{item['id']} · {item['state']} · asked by {item['asked_by']} · {when(item['asked_at'])}")
+            st.text(item['question'])
+            if item['state'] == 'Answered':
+                st.caption(f"Answered by {item['closed_by']} · {when(item['closed_at'])}")
+                st.text(item['answer'])
+            elif item['state'] == 'Withdrawn':
+                st.caption(f"Withdrawn by {item['closed_by']}")
+        if case['status'] != 'Needs review':
+            if not questions:
+                st.caption('No clarification was requested.')
+            return
+        open_item = next((item for item in questions if item['state'] == 'Open'), None)
+        if open_item:
+            st.caption('Waiting for the resident. Withdraw only if review must continue without an answer.')
+            if st.button('Withdraw question', key=f'withdraw_button_{scope}'):
+                if act(lambda: service.withdraw_question(token, case['id'], case['version'], open_item['id'])):
+                    notice(f"Question #{open_item['id']} withdrawn.", 'info')
+                    st.rerun()
+            return
+        with st.form(f'ask-{scope}'):
+            question = st.text_input('Ask the resident one question', key=f'ask_text_{scope}', max_chars=QUESTION_LIMIT,
+                                     placeholder='Example: Is water still dripping when the tap is off?')
+            submitted = st.form_submit_button('Send question', key=f'ask_submit_{scope}')
+        if submitted and act(lambda: service.ask_question(token, case['id'], case['version'], question)):
+            notice('Question sent. Approval is blocked until the resident answers or you withdraw it.', 'info')
+            st.rerun()
 
 
 # ----- entry point --------------------------------------------------------------------------------
